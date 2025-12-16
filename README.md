@@ -114,6 +114,4 @@ make down
 
 ## Authors
 
-- Matthieu Fouliard
-- Jeffery Liang
 - Chetas Parekh
