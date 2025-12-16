@@ -1,0 +1,2 @@
+# Read backend requirements
+-r backend/requirements.txt

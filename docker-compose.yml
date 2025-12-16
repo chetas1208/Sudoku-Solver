@@ -1,0 +1,16 @@
+name: ${SS_DOCKER_NAME}
+services:
+
+  # Backend
+  backend:
+    build: ./backend
+    image: docker.io/${SS_DOCKER_USER}/${SS_DOCKER_NAME}-${SS_BACKEND_NAME}:${SS_DOCKER_VERSION}
+    ports:
+      - "${SS_BACKEND_PORT}:${SS_BACKEND_PORT}"
+
+  # Frontend
+  frontend:
+    build: ./frontend
+    image: docker.io/${SS_DOCKER_USER}/${SS_DOCKER_NAME}-${SS_FRONTEND_NAME}:${SS_DOCKER_VERSION}
+    ports:
+      - "${SS_FRONTEND_PORT}:${SS_FRONTEND_PORT}"

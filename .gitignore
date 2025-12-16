@@ -1,0 +1,17 @@
+# Ignore virtual environment and environment files
+.venv
+
+# Ignore generated data files
+.mem
+
+# Backend
+backend/src/data/emnist
+backend/src/data/printed
+backend/src/data/sudoku
+backend/src/logger/logfile.log
+backend/src/model/model.pth
+
+# Frontend
+frontend/dist
+frontend/node_modules
+frontend/package-lock.json

@@ -1,0 +1,440 @@
+\documentclass[11pt]{article}
+
+\usepackage{caption}
+\usepackage[a4paper,margin=2cm]{geometry}
+\usepackage{graphicx}
+\usepackage{titling}
+\usepackage{url}
+
+\setlength{\droptitle}{-7em}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.5em}
+
+\title{CSC 861 - Sudoku Solver}
+\author{Team 12: FOULIARD Matthieu - Jeffery Liang - Chetas Parekh}
+\date{December 2025}
+
+\begin{document}
+
+\maketitle
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.5\linewidth]{group-picture.png}
+\end{figure}
+
+\textbf{Disclaimer:} AI tools were used to assist in writing and correcting parts of the code and the report, for example through GitHub Copilot, as well as to suggest improvements and generate comments. All code, macro and micro-level decisions are fully understood and explainable by the members of the group, especially regarding the crucial components such as the model architecture and the overall project structure.
+
+\section{Introduction}
+
+Sudoku is a classic grid-based puzzle in which the goal is to fill a 9×9 grid with digits from 1 to 9 so that each row, each column, and each 3×3 subgrid contains no duplicates. It presents an interesting challenge for computer vision because it requires detecting the grid, segmenting it accurately, and recognizing handwritten or printed digits from an image.
+
+In this project, we built a Sudoku Solver capable of automatically detecting and interpreting Sudoku puzzles from real-world images.  
+The system integrates:
+
+\begin{itemize}
+    \item Image preprocessing and grid extraction  
+    \item Digit recognition using a CNN classifier  
+    \item Puzzle reconstruction and visualization of the completed grid  
+\end{itemize}
+
+To make the system accessible, we deployed the project on a web server so that anyone can use the application online. Users can upload an image of an unsolved Sudoku, manually correct potential detection errors if necessary, and visualize the final solved grid.
+
+The source code of the project is available here:  
+
+\url{https://github.com/ousticrame/Sudoku-Solver}
+
+The online demonstration of the system is available here:  
+
+\url{https://matthieufouliard.fr/sudokusolver/}
+
+We recommend using images found on the internet in PNG or JPG/JPEG format. You may also use examples from the dataset employed in our test suite, available here:  
+
+\url{https://www.kaggle.com/datasets/mexwell/sudoku-image-dataset}
+
+The purpose of this report is to present the structure of the project, describe the data used, and explain the role of each component.
+
+\newpage
+
+\section{Project structure}
+
+The project is organized into three main components that work together to transform an input image of a Sudoku into a fully solved grid:
+
+\begin{itemize}
+    \item the preprocessing module,
+    \item the digit-recognition model,
+    \item the web service.
+\end{itemize}
+
+The preprocessing stage is responsible for handling the raw image and preparing it for analysis. It identifies the Sudoku grid, corrects geometric distortions, cleans the visual noise, and extracts the 81 individual cells that will be processed later.
+
+Once the cells are isolated, the model takes over and predicts the digit inside each one. This module converts the visual information into numerical values that form the internal Sudoku representation used by the solver. It must remain reliable across variations in lighting, handwriting styles, and image quality, and serves as the core decision-making component of the system.
+
+The third part of the architecture is the web service, which exposes the entire pipeline to the user through a backend and a frontend interface. The backend receives user images, executes the preprocessing and model steps, reconstructs the grid and returns the result. The frontend provides a simple and interactive way for users to upload a Sudoku and visualize both the extracted grid and the final solution. Together, these elements make the system accessible, standalone, and easy to deploy.
+
+A test suite surrounds the two first components of the project, ensuring coherence, correctness, and robustness. It allows the preprocessing and digit-recognition stages to be evaluated systematically on a collection of Sudoku images and expected outputs.
+
+This structure creates a clear separation of responsibilities while keeping strong integration between components, making the project modular, maintainable, and suitable for incremental improvements.
+
+\vspace{1cm}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=1\linewidth]{Project-structure.png}
+    \caption{Architecture diagram}
+\end{figure}
+
+\newpage
+
+\section{Datasets}
+
+Two main datasets were used throughout the development of the project to train, validate, and evaluate its components.
+
+\subsection{EMNIST}
+
+The EMNIST dataset provides a large collection of handwritten digits, offering a diverse range of writing styles and stroke variations. It was primarily used to train the digit-recognition model, allowing it to generalize beyond the restricted appearance of digits found in Sudoku images. By learning from thousands of examples, the model gains robustness to noise, blur, and handwriting inconsistencies, ensuring reliable digit prediction during inference.
+
+\subsection{Sudoku image dataset}
+
+A dedicated Sudoku dataset was used to evaluate the preprocessing stage and the end-to-end pipeline. It contains full Sudoku grid images paired with their ground-truth solutions, covering a variety of real-world conditions such as uneven lighting, perspective distortions, camera noise, and partially damaged grids. This dataset allows systematic testing of grid detection, cell extraction, digit prediction, and final Sudoku reconstruction. Its diversity makes it representative of the situations encountered by users uploading photos through the web interface.
+
+\vspace{1cm}
+
+\begin{figure}[htbp]
+    \centering
+    \begin{minipage}{0.32\linewidth}
+        \centering
+        \includegraphics[height=4cm, width=\linewidth, keepaspectratio]{EMNIST-1.png}
+    \end{minipage}
+    \hfill
+    \begin{minipage}{0.32\linewidth}
+        \centering
+        \includegraphics[height=4cm, width=\linewidth, keepaspectratio]{EMNIST-2.png}
+    \end{minipage}
+    \hfill
+    \begin{minipage}{0.32\linewidth}
+        \centering
+        \includegraphics[height=4cm, width=\linewidth, keepaspectratio]{EMNIST-3.png}
+    \end{minipage}
+    \caption{Example images from the EMNIST dataset}
+\end{figure}
+
+\vspace{1cm}
+
+\begin{figure}[htbp]
+    \centering
+    \begin{minipage}{0.32\linewidth}
+        \centering
+        \includegraphics[height=4cm, width=\linewidth, keepaspectratio]{Sudoku-1.png}
+    \end{minipage}
+    \hfill
+    \begin{minipage}{0.32\linewidth }
+        \centering
+        \includegraphics[height=4cm, width=\linewidth, keepaspectratio]{Sudoku-2.png}
+    \end{minipage}
+    \hfill
+    \begin{minipage}{0.32\linewidth}
+        \centering
+        \includegraphics[height=4cm, width=\linewidth, keepaspectratio]{Sudoku-3.png}
+    \end{minipage}
+    \caption{Example images from the Sudoku dataset}
+\end{figure}
+
+Together, EMNIST and the Sudoku image dataset provide complementary information: EMNIST supports digit-level learning, whereas the Sudoku dataset ensures reliable performance across the entire pipeline.
+
+\newpage
+
+\section{Preprocessing}
+
+The preprocessing module is responsible for transforming the raw input image into a clean and standardized representation suitable for digit extraction and recognition. 
+
+\subsection{Grid detection}
+
+The grid detection step isolates the Sudoku board from the rest of the image. After enhancing the contrast, the outline of the grid is identified as the largest visible shape. Its four corners are then recovered and used to straighten the image through a perspective correction. This produces a clean, properly aligned view of the Sudoku board, ready for cell extraction.
+
+\vspace{1cm}
+
+\begin{figure}[htbp]
+    \centering
+    \begin{minipage}{0.32\linewidth}
+        \centering
+        \includegraphics[height=4cm, width=\linewidth, keepaspectratio]{grid-detection-1.jpg}
+    \end{minipage}
+    \hfill
+    \begin{minipage}{0.32\linewidth}
+        \centering
+        \includegraphics[height=4cm, width=\linewidth, keepaspectratio]{grid-detection-2.png}
+    \end{minipage}
+    \hfill
+    \begin{minipage}{0.32\linewidth}
+        \centering
+        \includegraphics[height=4cm, width=\linewidth, keepaspectratio]{grid-detection-3.png}
+    \end{minipage}
+    \caption{Grid detection process example}
+\end{figure}
+
+\subsection{Cell detection}
+
+Once the grid is identified and rectified, the next step is to extract the 81 individual cells. Instead of relying on fixed-size subdivisions, the system first detects the ten horizontal and ten vertical grid lines that define the structure of the Sudoku. These lines are extracted one by one and refined to follow the true geometry of the grid, even when the image is slightly curved, noisy, or imperfectly printed. Their intersections provide precise corner points for every cell.
+
+Using these intersection points, each cell is then isolated through a perspective transform, ensuring that it is properly aligned and square regardless of distortions in the original image. A small margin is removed around each extracted region to avoid capturing parts of the grid lines. The result is a set of clean, consistently cropped cell images that can be processed reliably in the following stages.
+
+\vspace{1cm}
+
+\begin{figure}[htbp]
+    \centering
+    \begin{minipage}{0.32\linewidth}
+        \centering
+        \includegraphics[height=4cm, width=\linewidth, keepaspectratio]{cell-detection-1.png}
+    \end{minipage}
+    \hfill
+    \begin{minipage}{0.32\linewidth }
+        \centering
+        \includegraphics[height=4cm, width=\linewidth, keepaspectratio]{cell-detection-2.png}
+    \end{minipage}
+    \hfill
+    \begin{minipage}{0.32\linewidth}
+        \centering
+        \includegraphics[height=4cm, width=\linewidth, keepaspectratio]{cell-detection-3.png}
+    \end{minipage}
+    \caption{Example of the cell detection process}
+\end{figure}
+
+\newpage
+
+\subsection{Empty-cell detection}
+
+Because the EMNIST dataset does not contain empty samples, the digit-recognition model is not able to learn a reliable representation for blank cells. To address this limitation, we introduce a dedicated blank detection stage that separates empty cells from non-empty ones before classification.
+
+To achieve this, each cell is resized, converted to grayscale, and lightly smoothed to reduce noise. We then compute its gradient magnitude to reveal any potential strokes and binarize the result. If the resulting signal remains very weak, the cell is considered empty and skipped by the digit-recognition model.
+
+\vspace{1cm}
+
+\begin{figure}[htbp]
+    \centering
+
+    \begin{minipage}{0.32\linewidth}
+        \centering
+        \includegraphics[height=4cm, width=\linewidth, keepaspectratio]{blank-detection-1-1.png}
+    \end{minipage}
+    \hfill
+    \begin{minipage}{0.32\linewidth}
+        \centering
+        \includegraphics[height=4cm, width=\linewidth, keepaspectratio]{blank-detection-1-2.png}
+    \end{minipage}
+    \hfill
+    \begin{minipage}{0.32\linewidth}
+        \centering
+        \includegraphics[height=4cm, width=\linewidth, keepaspectratio]{blank-detection-1-3.jpg}
+    \end{minipage}
+
+    \vspace{1cm}
+
+    \begin{minipage}{0.32\linewidth}
+        \centering
+        \includegraphics[height=4cm, width=\linewidth, keepaspectratio]{blank-detection-2-1.png}
+    \end{minipage}
+    \hfill
+    \begin{minipage}{0.32\linewidth}
+        \centering
+        \includegraphics[height=4cm, width=\linewidth, keepaspectratio]{blank-detection-2-2.png}
+    \end{minipage}
+    \hfill
+    \begin{minipage}{0.32\linewidth}
+        \centering
+        \includegraphics[height=4cm, width=\linewidth, keepaspectratio]{blank-detection-2-3.jpg}
+    \end{minipage}
+
+    \caption{Example of the blank detection process}
+\end{figure}
+
+\newpage
+
+\subsection{Digit processing}
+
+For non-empty cells, a dedicated processing pipeline is applied to isolate and clean the digit before classification. The cell is first normalized to enhance contrast, then binarized to separate the digit from the background. Connected-component analysis is used to extract the largest coherent region, which is assumed to correspond to the digit. This region is cropped to its bounding box, normalized again, and lightly padded to preserve its proportions. Additional sharpening is performed using gradient and Laplacian information to emphasize the digit’s strokes while suppressing residual noise. The result is then binarized once more and resized to a standard format, producing a clear, centered digit that can be reliably fed into the recognition model.
+
+\vspace{1cm}
+
+\begin{figure}[htbp]
+    \centering
+    \begin{minipage}{0.23\linewidth}
+        \centering
+        \includegraphics[height=4cm, width=\linewidth, keepaspectratio]{pretreatment-1.png}
+        \caption*{Invert}
+    \end{minipage}
+    \hfill
+    \begin{minipage}{0.23\linewidth }
+        \centering
+        \includegraphics[height=4cm, width=\linewidth, keepaspectratio]{pretreatment-2.png}
+        \caption*{Binarization}
+    \end{minipage}
+    \hfill
+    \begin{minipage}{0.23\linewidth}
+        \centering
+        \includegraphics[height=4cm, width=\linewidth, keepaspectratio]{pretreatment-3.png}
+        \caption*{Crop}
+    \end{minipage}
+    \hfill
+    \begin{minipage}{0.23\linewidth}
+        \centering
+        \includegraphics[height=4cm, width=\linewidth, keepaspectratio]{pretreatment-4.png}
+        \caption*{Normalization}
+    \end{minipage}
+
+    \vspace{1cm}
+
+    \begin{minipage}{0.23\linewidth}
+        \centering
+        \includegraphics[height=4cm, width=\linewidth, keepaspectratio]{pretreatment-5.png}
+        \caption*{Padding}
+    \end{minipage}
+    \hfill
+    \begin{minipage}{0.23\linewidth}
+        \centering
+        \includegraphics[height=4cm, width=\linewidth, keepaspectratio]{pretreatment-6.png}
+        \caption*{Magnitude}
+    \end{minipage}
+    \hfill
+    \begin{minipage}{0.23\linewidth}
+        \centering
+        \includegraphics[height=4cm, width=\linewidth, keepaspectratio]{pretreatment-7.png}
+        \caption*{Subtraction}
+    \end{minipage}
+    \hfill
+    \begin{minipage}{0.23\linewidth}
+        \centering
+        \includegraphics[height=4cm, width=\linewidth, keepaspectratio]{pretreatment-8.png}
+        \caption*{Final}
+    \end{minipage}
+
+    \caption{Example of the digit pretreatment process}
+
+\end{figure}
+
+In summary, the preprocessing stage transforms the raw image into clean and well-defined cell inputs. It detects and rectifies the grid, extracts each cell, filters out blank ones, and prepares digit images in a consistent format. This ensures that the subsequent recognition stage receives reliable and standardized data.
+
+\newpage
+
+\section{Model}
+
+\subsection{Convolutional Neural Network}
+
+The digit-recognition module is based on a convolutional neural network specifically trained to classify digits extracted from Sudoku cells. The training data is loaded from a folder of PNG images paired with labels stored in a CSV file, and each sample is processed through a standardized transformation pipeline: images are converted to grayscale, resized to 28×28, normalized to the \([-1,1]\) range, and converted into tensors. During training, additional augmentation is applied, including small rotations and translations, to improve robustness to natural variations in handwriting and image alignment.
+
+The model architecture consists of three convolutional blocks, each combining a convolution layer, Batch Normalization, ReLU activation, and MaxPooling. This progressively extracts hierarchical visual features while reducing spatial resolution. The final feature map is flattened and passed through a 512-unit fully connected layer with Dropout regularization, followed by a final linear layer producing class logits. This architecture balances expressive capacity with computational efficiency, making it well suited for real-time inference in the web service.
+
+\vspace{1cm}
+
+\begin{figure}[htbp]
+    \centering
+    \begin{minipage}{1\linewidth}
+        \centering
+        \includegraphics[width=\linewidth, keepaspectratio]{model-architecture.png}
+        \caption{Model architecture}
+    \end{minipage}
+\end{figure}
+
+The training loop uses the Adam optimizer with a cross-entropy loss function. A ReduceLROnPlateau scheduler dynamically lowers the learning rate when the validation loss stagnates, improving stability and helping to escape shallow minima. At each epoch, the dataset is fully shuffled, batched, and processed on GPU when available. Validation is performed at the end of every epoch, and the model that achieves the lowest validation loss is automatically retained as the best version.
+
+After training, the model is evaluated on a held-out test set to measure its generalization performance. The final trained weights are saved to disk. During inference, the network processes the cleaned digit images produced by the preprocessing pipeline and outputs the predicted class, enabling accurate reconstruction of the Sudoku grid before solving.
+
+\newpage
+
+\subsection{7-to-1 correction}
+
+Although the CNN model performs well on handwritten digits from the EMNIST dataset, it struggles with printed digits found in Sudoku grids, especially the digit "1". EMNIST contains only handwritten samples, where the digit "1" is usually drawn as a simple vertical stroke. In contrast, printed Sudoku digits often include a small horizontal bar at the top, giving the "1" a shape closer to a "7". Because the model has never seen this printed variant during training, it tends to misclassify these digits as "7".
+
+To address this limitation, a post-processing rule was added to distinguish the two cases. After the model predicts a "7", the corresponding cell image is inspected to detect the presence of a long, continuous vertical stroke. A morphological closing operation is first applied to reinforce the digit’s structure, and the longest vertical line segment is measured column by column. If this segment covers a large portion of the cell height, the digit is reclassified as a "1", since such a vertical bar is characteristic of printed "1" but not of printed "7". This lightweight correction significantly improves accuracy on Sudoku images without modifying the CNN model itself.
+
+\vspace{1cm}
+
+\begin{figure}[htbp]
+    \centering
+    \begin{minipage}{1\linewidth}
+        \centering
+        \includegraphics[width=\linewidth, height=6cm, keepaspectratio]{1-to-7.png}
+        \caption{Example of a 1 corrected to 7}
+    \end{minipage}
+\end{figure}
+
+\section{Web services}
+
+The web service provides an online interface that enables users to upload a Sudoku image and obtain the final solution directly in their browser.
+
+The backend is implemented with FastAPI and exposes the endpoints required to run the preprocessing pipeline and the CNN model.
+
+The frontend, developed with React and Vite, offers a fast and responsive interface for image upload, grid visualization, and client-side puzzle solving. After the CNN model returns the recognized digits, the Sudoku solver runs entirely on the frontend, allowing the puzzle to be solved without additional backend computation.
+
+Both components, frontend and backend, are containerized using Docker to ensure reproducible deployment across environments. Nginx acts as a reverse proxy, serving the production frontend build and routing API requests to the backend.
+
+The complete system is hosted on a VPS, where HTTPS is configured to secure communication between the client and the server. This architecture results in a clear separation of responsibilities and a robust, efficient platform that makes the Sudoku Solver easily accessible through any modern web browser.
+
+\newpage
+
+\section{Results}
+
+The system achieves very high reliability in detecting empty cells. Blank cells are correctly identified in 99.86\% of all cases, and false detections of empty cells occur only 0.07\% of the time. This ensures that nearly all actual digits are preserved for classification.
+
+Regarding digit recognition, the CNN model reaches a validation accuracy of 99.77\% on the EMNIST dataset, confirming strong performance on isolated, clean digit images. When evaluated on digits extracted from Sudoku grids, the digit accuracy becomes 93.24\%, reflecting the additional challenges introduced by real-world conditions such as noise, distortions, and variations in printed fonts.
+
+At the global level, combining blank detection and digit recognition results in a character-level accuracy of 97.48\% across all cells. When these predictions are assembled into full grids, 42.50\% of Sudokus are solved perfectly. This gap highlights the compounding effect of individual cell errors on the final result but still demonstrates strong end-to-end performance.
+
+\vspace{1cm}
+
+\begin{table}[h]
+    \centering
+    \begin{tabular}{l r}
+        \hline
+        Metric & Value \\
+        \hline
+        Accuracy on empty cells            & 99.86\% \\
+        False zeros detected               & 0.07\% \\
+        CNN model test accuracy            & 99.77\% \\
+        Accuracy on Sudoku digits          & 93.24\% \\
+        Global accuracy                    & 97.48\% \\
+        Fully correct Sudokus              & 42.50\% \\
+        \hline
+    \end{tabular}
+    \caption{Performance summary of the digit-recognition model and full Sudoku pipeline}
+\end{table}
+
+In the early development of the project, we experimented with different types of architectures and parameters. For example, the number of convolutional layers and the number of neurons were changed several times, but we quickly discovered a set of parameters that we found satisfactory. Considering that the model already reached an accuracy of 99.77\%, we considered extensive hyperparameter search unnecessary for the sake of the project.
+
+Additional metrics could have been introduced, such as a confusion matrix to analyze digit-specific misclassifications or learning curves to evaluate convergence and potential overfitting. However, we found that these additional views offered limited practical insight compared to the metrics already reported, which provided a clearer and more meaningful assessment of the system's performance for this application.
+
+\newpage
+
+\section{Future improvements}
+
+Several avenues could be explored to further improve the robustness, accuracy, and usability of the system.
+
+First, the preprocessing pipeline could be strengthened by incorporating more adaptive techniques for grid detection and digit extraction. A significant portion of the remaining errors occurs when the input image is blurry or has low resolution, which degrades both the grid alignment and the clarity of the extracted digits. More advanced enhancement methods or deep-learning-based segmentation could help mitigate these issues. Similarly, the blank detection mechanism could be replaced with a learned model trained on synthetic empty-cell data to reduce the remaining false positives.
+
+On the modeling side, the CNN model could be trained on a larger and more diverse dataset containing printed Sudoku digits rather than relying exclusively on EMNIST handwritten samples. This would better address the current limitations with digits such as the printed "1" and "7". Adding augmentation strategies tailored to Sudoku-specific distortions or exploring deeper architectures may also improve digit classification accuracy. Another direction would be to integrate confidence estimation or probabilistic outputs, allowing the solver to correct ambiguous predictions more effectively.
+
+Finally, the web service could be expanded with additional features such as drag-and-drop correction tools or real-time visualization of intermediate steps. Developing a dedicated mobile application would also make the system more accessible, allowing users to capture Sudoku puzzles directly with their phone camera and obtain solutions instantly.
+
+These improvements provide a clear direction for extending the project and achieving even more reliable end-to-end Sudoku solving in real-world conditions.
+
+\section{Conclusion}
+
+We found this project extremely interesting and rewarding. Although it represented a significant challenge and required considerable work, we are very satisfied with the final result. We are aware that the deep learning component is smaller than in some other projects, but in exchange we developed a fully functional application applied to a concrete, real-world problem rather than a controlled environment. This made the experience both more demanding and more meaningful.
+
+Beyond the technical aspects, this project also provided us with a practical system that we can present in our portfolio or reference on our CV for future opportunities.
+
+We hope that this work was, or will be, enjoyable and insightful for anyone reading this report.
+
+Thank you for taking the time to read it !
+
+\section{References}
+
+\begin{itemize}
+    \item \url{https://matthieufouliard.fr/sudokusolver/}
+    \item \url{https://github.com/ousticrame/Sudoku-Solver}
+    \item \url{https://www.kaggle.com/datasets/mexwell/sudoku-image-dataset}
+    \item \url{https://rds.westernsydney.edu.au/Institutes/MARCS/BENS/EMNIST}
+    \item \url{https://slidesgo.com/}
+\end{itemize}
+
+\end{document}

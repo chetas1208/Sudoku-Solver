@@ -1,0 +1,55 @@
+\documentclass[11pt]{article}
+
+\usepackage[a4paper,margin=2cm]{geometry}
+\usepackage{hyperref}
+\usepackage{titling}
+
+\setlength{\droptitle}{-7em}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.5em}
+
+\title{Project Proposal - Sudoku Solver}
+\author{Matthieu FOULIARD - Jeffery LIANG - Chetas Nikunjbhai PAREKH}
+\date{October 2025}
+
+\begin{document}
+
+\maketitle
+
+\textit{Disclaimer: AI tools have been used to find and correct English mistakes.}
+
+\section{Introduction}
+
+Sudoku is a classic grid-based puzzle where the goal is to fill a 9×9 grid with digits from 1 to 9 so that each row, column, and 3×3 subgrid contains no duplicates.  
+It is an interesting challenge for computer vision, as it involves detecting, segmenting, and recognizing handwritten or printed digits from an image.
+
+\section{Objective}
+
+In this project, we aim to build a Sudoku Solver that can automatically detect and interpret Sudoku puzzles from images.  
+The system will include:
+
+\begin{itemize}
+    \item Image preprocessing and grid extraction
+    \item Digit recognition using a CNN classifier
+    \item Puzzle reconstruction and visualization of the final grid
+\end{itemize}
+
+\section{Dataset}
+
+We will use publicly available handwritten digit datasets such as MNIST to train and test the model, ensuring sufficient variety in font styles and noise conditions.
+
+Dataset example:  
+\href{https://www.kaggle.com/datasets/hojjatk/mnist-dataset}{https://www.kaggle.com/datasets/hojjatk/mnist-dataset}
+
+\section{Deliverable}
+
+To make our work accessible, we plan to host the project on a web server so that anyone can try the application online.  
+The user will be able to upload an image of an unsolved Sudoku puzzle, correct any detection errors if necessary, and view the completed grid.  
+
+The source code will also be available in a public repository to ensure transparency and reproducibility.
+
+\section{Conclusion}
+
+This project will demonstrate how computer vision techniques can be applied to automatically process and interpret visual information from real-world images, through a practical and intuitive example.
+
+\end{document}

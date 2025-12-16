@@ -1,0 +1,52 @@
+# Backend Environment Variables
+SS_BACKEND_FRONTEND_URLS=["http://localhost:8080","http://127.0.0.1:8080"]
+SS_BACKEND_HOST="0.0.0.0"
+SS_BACKEND_PORT=8000
+
+# Logger configuration
+SS_BACKEND_LOGGER_CONSOLELVL="INFO"
+SS_BACKEND_LOGGER_DATEFMT="%Y-%m-%d %H:%M:%S"
+SS_BACKEND_LOGGER_FILELVL="DEBUG"
+SS_BACKEND_LOGGER_FILEPATH="./logger/logfile.log"
+SS_BACKEND_LOGGER_FMT="[%(asctime)s][%(levelname)-8s] %(message)s"
+SS_BACKEND_LOGGER_NAME="Logger"
+
+# Data configuration
+SS_BACKEND_DATA_EMNIST_PATH="./data/emnist"
+SS_BACKEND_DATA_EMNIST_URL="http://files.matthieufouliard.fr/sudoku-solver/emnist/emnist.zip"
+SS_BACKEND_DATA_PRINTED_PATH="./data/printed"
+SS_BACKEND_DATA_PRINTED_URL="http://files.matthieufouliard.fr/sudoku-solver/printed/printed.zip"
+SS_BACKEND_DATA_SUDOKU_PATH="./data/sudoku"
+SS_BACKEND_DATA_SUDOKU_URL="http://files.matthieufouliard.fr/sudoku-solver/sudoku/sudoku.zip"
+
+# Model configuration
+SS_BACKEND_MODEL_LOAD_BATCH=2048
+SS_BACKEND_MODEL_LOAD_CSVPATH="./data/emnist/emnist.csv"
+SS_BACKEND_MODEL_LOAD_FOLDERPATH="./data/emnist"
+SS_BACKEND_MODEL_LOAD_WORKERS=8
+
+SS_BACKEND_MODEL_SAVE_PATH="./model/model.pth"
+
+SS_BACKEND_MODEL_SPLIT_TRAIN=0.8
+SS_BACKEND_MODEL_SPLIT_VALIDATION=0.1
+SS_BACKEND_MODEL_SPLIT_SEED=42
+
+SS_BACKEND_MODEL_TRAINING_BATCH=1024
+SS_BACKEND_MODEL_TRAINING_CLASSES=9
+SS_BACKEND_MODEL_TRAINING_EPOCHS=200
+SS_BACKEND_MODEL_TRAINING_GPU=True
+SS_BACKEND_MODEL_TRAINING_LR=0.001
+SS_BACKEND_MODEL_TRAINING_LR_FACTOR=0.95
+SS_BACKEND_MODEL_TRAINING_LR_PATIENCE=5
+
+# Prediction configuration
+SS_BACKEND_PREDICT_MODEL_PATH="./model/model.pth"
+SS_BACKEND_PREDICT_BLANK_RATIO=7.5
+SS_BACKEND_PREDICT_BLANK_THRESH=128
+
+# Preprocessing configuration
+SS_BACKEND_PREPROCESSING_SHRINK=0.10
+
+# Tests configuration
+SS_BACKEND_TESTS_LOAD_CSVPATH="./data/sudoku/sudoku.csv"
+SS_BACKEND_TESTS_LOAD_FOLDERPATH="./data/sudoku"

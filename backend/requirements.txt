@@ -1,0 +1,11 @@
+# Backend requirements
+fastapi
+numpy
+opencv-python-headless
+pandas
+Pillow
+scipy
+torch
+torchvision
+uvicorn
+python-multipart
